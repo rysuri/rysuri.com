@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import resumePDF from "../assets/media/ry-suriyathep-resume.pdf";
-import portrait from "../assets/media/portrait.jpg";
+import portrait from "../assets/media/portrait.png";
+
+const CONSTRAINED = "max-w-[1092px] mx-auto px-5 sm:px-7 lg:px-8 xl:px-0";
 
 const FALLBACK_COMMENTS = [
   { _id: 1, name: "Alex Chen", message: "Ry is an incredibly talented engineer, always delivers clean and thoughtful work!" },
@@ -12,133 +15,164 @@ const FALLBACK_COMMENTS = [
   { _id: 7, name: "Tom W.", message: "Incredibly fast learner and a joy to work with." },
 ];
 
-const LANES = [4, 16, 29, 42, 55, 68, 80];
-const DELAYS = [0, 3, 6, 1.5, 8, 4.5, 11];
-const DURATION = 13;
-
-function FloatingBubble({ comment, left, delay }) {
-  return (
-    <div
-      className="absolute bottom-0 flex items-end gap-2 pointer-events-none"
-      style={{
-        left: `${left}%`,
-        animation: `floatUp ${DURATION}s ${delay}s infinite linear`,
-        opacity: 0,
-        maxWidth: 200,
-      }}
-    >
-      <div
-        className="bg-white/80 backdrop-blur-md border border-neutral-100 shadow-sm px-3 py-2"
-        style={{ borderRadius: "18px 18px 18px 4px" }}
-      >
-        <p className="text-xs text-neutral-600 leading-snug line-clamp-2">
-          {comment.message}
-        </p>
-        <p className="text-[10px] text-neutral-400 mt-0.5 font-medium">
-          {comment.name}
-        </p>
-      </div>
-    </div>
-  );
-}
+const LINKS = [
+  { label: "YouTube", href: "https://www.youtube.com/@ryvsu" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/rysuri" },
+  { label: "GitHub", href: "https://github.com/rysuri" },
+];
 
 function HeroSection() {
-  const [bubbleComments, setBubbleComments] = useState(FALLBACK_COMMENTS);
+  const [comments, setComments] = useState(FALLBACK_COMMENTS);
 
   useEffect(() => {
     fetch(`${import.meta.env.VITE_API_URL}/comments`)
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data) && data.length >= 3) {
-          // Shuffle and take up to 7 so the lanes stay populated
-          const shuffled = [...data].sort(() => Math.random() - 0.5).slice(0, 7);
-          setBubbleComments(shuffled);
+          setComments(data);
         }
       })
       .catch(() => {
-        // silently keep fallback data
+        // keep fallback data
       });
   }, []);
 
   return (
     <>
       <style>{`
-        @keyframes floatUp {
-          0%   { transform: translateY(0px);    opacity: 0; }
-          8%   { opacity: 1; }
-          75%  { opacity: 0.6; }
-          100% { transform: translateY(-100vh); opacity: 0; }
-        }
         @keyframes heroPortrait {
-          from { opacity: 0; transform: scale(0.93); }
-          to   { opacity: 1; transform: scale(1); }
+          from { opacity: 0; transform: translateY(12px) scale(0.97); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes heroText {
           from { opacity: 0; transform: translateY(14px); }
           to   { opacity: 1; transform: translateY(0); }
         }
-        .hero-portrait {
-          animation: heroPortrait 0.6s ease forwards;
+        @keyframes testimonialMarquee {
+          from { transform: translateX(0); }
+          to   { transform: translateX(-50%); }
         }
-        .hero-text {
-          animation: heroText 0.6s ease forwards;
-          animation-delay: 0.18s;
-          opacity: 0;
+        .hero-portrait { animation: heroPortrait 0.7s ease both; }
+        .hero-text     { animation: heroText 0.6s ease both; animation-delay: 0.15s; }
+        .testimonial-track {
+          animation: testimonialMarquee linear infinite;
+        }
+        .testimonial-wrap:hover .testimonial-track {
+          animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hero-portrait, .hero-text { animation: none; }
+          .testimonial-track { animation: none; }
+          .testimonial-wrap { overflow-x: auto; }
         }
       `}</style>
 
-      <section className="min-h-220 w-full relative flex items-center justify-center px-16 overflow-hidden">
-        {/* Floating testimonials */}
-        <div className="absolute inset-0 pointer-events-none">
-          {bubbleComments.map((comment, i) => (
-            <FloatingBubble
-              key={comment._id}
-              comment={comment}
-              left={LANES[i % LANES.length]}
-              delay={DELAYS[i % DELAYS.length]}
-            />
-          ))}
-          <div className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-white via-white/80 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[rgba(99,149,220,0)] to-transparent" />
+      <section className="relative w-full overflow-hidden">
+        {/* Soft background glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[32rem] w-[48rem] rounded-full bg-white blur-3xl opacity-80"
+        />
+
+        <div className={`${CONSTRAINED} relative pt-28 pb-24 sm:pt-40 sm:pb-36 lg:pt-48 lg:pb-44`}>
+          <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+            {/* Copy */}
+            <div className="hero-text order-2 lg:order-1 flex flex-col items-center text-center lg:items-start lg:text-left">
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-neutral-400">
+                สวัสดี, ฉันคือ &middot; Las Vegas, NV
+              </p>
+
+              <h1 className="mt-4 text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[0.95] text-neutral-900">
+                Ry Suriyathep
+              </h1>
+
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-neutral-500">
+                Software Engineer at UNLV. I build full-stack web apps with React,
+                Node.js, and AWS.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                <Link
+                  to="/projects"
+                  className="inline-flex items-center rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-700"
+                >
+                  View projects
+                </Link>
+                <a
+                  href={resumePDF}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center rounded-full border border-neutral-300 bg-white/70 px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:border-neutral-900 hover:text-neutral-900"
+                >
+                  Resume
+                </a>
+                <Link
+                  to="/contact"
+                  className="px-3 py-2.5 text-sm font-medium text-neutral-500 transition-colors hover:text-neutral-900"
+                >
+                  Contact
+                </Link>
+              </div>
+
+              <div className="mt-8 flex items-center gap-4 text-sm text-neutral-400">
+                {LINKS.map((link, i) => (
+                  <span key={link.label} className="flex items-center gap-4">
+                    {i > 0 && <span aria-hidden="true">/</span>}
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="transition-colors hover:text-neutral-900"
+                    >
+                      {link.label}
+                    </a>
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Portrait */}
+            <div className="order-1 lg:order-2 flex justify-center">
+              <div className="relative">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 translate-x-4 translate-y-4 rounded-[2rem] bg-neutral-200"
+                />
+                <img
+                  src={portrait}
+                  alt="Ry Suriyathep"
+                  className="hero-portrait relative h-80 w-72 rounded-[2rem] object-cover object-[50%_15%] shadow-lg sm:h-[26rem] sm:w-80"
+                />
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Hero content */}
-        <div
-          className="relative z-10 flex flex-col sm:flex-row items-center gap-10 sm:gap-16 rounded-3xl"
-          style={{
-            background: "rgba(244, 244, 245, 0.9)",
-            boxShadow: "0 0 60px 60px rgba(244, 244, 245, 0.9)",
-          }}
-        >
-          <img
-            src={portrait}
-            alt="Ry Suriyathep"
-            className="hero-portrait w-40 h-40 sm:w-52 sm:h-52 rounded-full object-cover object-top shrink-0"
-          />
-
-          <div className="hero-text flex flex-col items-center sm:items-start gap-3 text-center sm:text-left">
-            <p className="text-sm text-neutral-400 uppercase tracking-wide">
-              สวัสดี, ฉันคือ
-            </p>
-            <h1 className="text-4xl font-bold tracking-tight text-neutral-900">
-              RY SURIYATHEP
-            </h1>
-            <p className="text-base text-neutral-500">
-              Software Engineer at UNLV
-            </p>
-            <div className="flex items-center gap-3 text-sm text-neutral-400 mt-1">
-              <a className="hover:text-neutral-900 transition-colors" href={resumePDF} target="_blank" rel="noreferrer">
-                Resume
-              </a>
-              <span>·</span>
-              <a className="hover:text-neutral-900 transition-colors" href="https://www.youtube.com/@ryvsu" target="_blank" rel="noreferrer">
-                YouTube
-              </a>
-              <span>·</span>
-              <a className="hover:text-neutral-900 transition-colors" href="https://www.linkedin.com/in/rysuri" target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-            </div>
+        {/* Kind words ticker */}
+        <div className="testimonial-wrap overflow-hidden border-y border-neutral-200/80 bg-neutral-100/70 py-3 text-neutral-500">
+          <div
+            className="testimonial-track flex w-max"
+            style={{ animationDuration: `${Math.max(comments.length, 1) * 9}s` }}
+          >
+            {["a", "b"].map((copy) => (
+              <div
+                key={copy}
+                aria-hidden={copy === "b"}
+                className="flex shrink-0 items-center"
+              >
+                {comments.map((comment) => (
+                  <span key={`${copy}-${comment._id}`} className="flex shrink-0 items-center whitespace-nowrap">
+                    <span className="px-6 text-sm font-medium">
+                      &ldquo;{comment.message}&rdquo;
+                      <span className="ml-2 text-neutral-400">&mdash; {comment.name}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-xs text-neutral-300">
+                      &#10022;
+                    </span>
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </section>
